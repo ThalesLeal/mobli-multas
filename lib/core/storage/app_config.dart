@@ -1,35 +1,88 @@
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// URL da API configurada automaticamente (sem exibir ao usuário).
+/// URL da API (não exibida ao usuário).
 ///
-/// Produção: defina no build:
+/// iPhone/Android físico na mesma Wi‑Fi do Mac:
+/// `flutter run --dart-define=DEV_API_HOST=10.40.1.73`
+///
+/// Produção:
 /// `flutter run --dart-define=API_BASE_URL=https://sua-api.gov.br`
 class AppConfig {
   static const baseUrlKey = 'api_base_url';
 
-  static const _envUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+  static const _apiUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+  static const _devHost = String.fromEnvironment('DEV_API_HOST', defaultValue: '');
 
-  /// Garante URL salva na primeira execução.
+  /// IP do Mac na Wi‑Fi (só debug em dispositivo físico). Altere se o IP mudar.
+  static const _defaultMacHostDebug = '10.40.1.73';
+
+  /// Atualiza a URL salva conforme plataforma / variáveis de build.
   static Future<void> ensureInitialized() async {
     final prefs = await SharedPreferences.getInstance();
-    final atual = prefs.getString(baseUrlKey);
-    if (atual == null || atual.isEmpty) {
-      await prefs.setString(baseUrlKey, _urlPadraoPlataforma());
-    }
+    final url = await resolveBaseUrl();
+    await prefs.setString(baseUrlKey, url);
   }
 
   static Future<String> baseUrl() async {
     await ensureInitialized();
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(baseUrlKey) ?? _urlPadraoPlataforma();
+    return prefs.getString(baseUrlKey) ?? await resolveBaseUrl();
+  }
+
+  static Future<String> resolveBaseUrl() async {
+    if (_apiUrl.isNotEmpty) {
+      return _apiUrl.trim().replaceAll(RegExp(r'/$'), '');
+    }
+
+    // iPhone/Android físico: usar IP do Mac na Wi‑Fi (não 127.0.0.1).
+    if (kDebugMode && !kIsWeb && isPhysicalDevice) {
+      final host = _devHost.isNotEmpty ? _devHost : _defaultMacHostDebug;
+      return 'http://$host:8000';
+    }
+
+    if (_devHost.isNotEmpty) {
+      return 'http://$_devHost:8000';
+    }
+
+    if (!kIsWeb && isPhysicalDevice) {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(baseUrlKey);
+      if (saved != null && saved.isNotEmpty && !_isUnreachableOnPhysical(saved)) {
+        return saved;
+      }
+      return _urlPadraoPlataforma();
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(baseUrlKey);
+    if (saved != null && saved.isNotEmpty) return saved;
+
+    return _urlPadraoPlataforma();
+  }
+
+  static bool get isPhysicalDevice {
+    if (kIsWeb) return false;
+    if (Platform.isIOS) {
+      final sim = Platform.environment['SIMULATOR_DEVICE_NAME'];
+      return sim == null || sim.isEmpty;
+    }
+    if (Platform.isAndroid) {
+      final avd = Platform.environment['ANDROID_AVD'];
+      return avd == null || avd.isEmpty;
+    }
+    return false;
+  }
+
+  static bool _isUnreachableOnPhysical(String url) {
+    return url.contains('127.0.0.1') ||
+        url.contains('localhost') ||
+        url.contains('10.0.2.2');
   }
 
   static String _urlPadraoPlataforma() {
-    if (_envUrl.isNotEmpty) return _envUrl;
-
     if (kIsWeb) return 'http://127.0.0.1:8000';
     if (Platform.isAndroid) return 'http://10.0.2.2:8000';
     if (Platform.isIOS) return 'http://127.0.0.1:8000';

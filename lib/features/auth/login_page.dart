@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/http/api_client.dart';
+import '../../core/storage/app_config.dart';
 import '../../core/storage/token_storage.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/detran_logo.dart';
@@ -52,10 +53,22 @@ class _LoginPageState extends State<LoginPage> {
   String _mensagemAmigavel(Object e) {
     final msg = e.toString();
     if (msg.contains('SocketException') || msg.contains('Failed host lookup')) {
+      if (AppConfig.isPhysicalDevice) {
+        return 'Não foi possível conectar ao servidor. '
+            'Use o app instalado com o IP do Mac na rede (DEV_API_HOST) '
+            'e confira se o backend está em runserver 0.0.0.0:8000.';
+      }
       return 'Não foi possível conectar ao servidor. Verifique sua internet ou fale com o suporte.';
     }
-    if (msg.contains('401') || msg.contains('Falha no login')) {
+    if (msg.contains('DisallowedHost') || msg.contains('Invalid HTTP_HOST')) {
+      return 'Servidor recusou o endereço. Reinicie o backend (runserver 0.0.0.0:8000).';
+    }
+    if (msg.contains('401') ||
+        (msg.contains('Falha no login') && msg.contains('Credenciais'))) {
       return 'Login ou senha incorretos. Tente novamente.';
+    }
+    if (msg.contains('Falha no login')) {
+      return 'Erro no servidor. Verifique se o backend está rodando no Mac.';
     }
     return 'Não foi possível entrar. Tente novamente em instantes.';
   }
