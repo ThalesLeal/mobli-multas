@@ -1,0 +1,9 @@
+<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DETRAN-PB">
+  <rect width="320" height="320" fill="#ffffff" rx="24"/>
+  <rect x="32" y="16" width="256" height="256" rx="40" fill="none" stroke="#2c2368" stroke-width="8"/>
+  <polygon points="160,62 94,118 226,118" fill="#2c2368"/>
+  <polygon points="222,66 222,170 266,118" fill="#2c2368"/>
+  <polygon points="98,142 98,222 58,182" fill="#2c2368"/>
+  <polygon points="160,226 220,168 100,168" fill="#2c2368"/>
+  <circle cx="160" cy="138" r="24" fill="#2c2368"/>
+</svg>
