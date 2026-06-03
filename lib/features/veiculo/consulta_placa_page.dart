@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/http/api_client.dart';
+import '../auto/registrar_auto_page.dart';
 
 class ConsultaPlacaPage extends StatefulWidget {
   const ConsultaPlacaPage({super.key});
@@ -76,7 +77,7 @@ class _ConsultaPlacaPageState extends State<ConsultaPlacaPage> {
             ),
             const SizedBox(height: 16),
             if (_erro != null) Text(_erro!, style: const TextStyle(color: Colors.red)),
-            if (_data != null)
+            if (_data != null) ...[
               Expanded(
                 child: Card(
                   child: SingleChildScrollView(
@@ -93,6 +94,23 @@ class _ConsultaPlacaPageState extends State<ConsultaPlacaPage> {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => RegistrarAutoPage(
+                        placaInicial: _placaCtrl.text.trim(),
+                        consultaDetran: _data,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.edit_document),
+                label: const Text('Registrar auto com esta placa'),
+              ),
+            ],
           ],
         ),
       ),

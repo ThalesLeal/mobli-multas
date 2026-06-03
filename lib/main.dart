@@ -17,6 +17,9 @@ class MultaApp extends StatelessWidget {
       title: 'Multas Agente',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      // Contorna assert parentDataDirty (Flutter 3.33+ / simulador iOS).
+      builder: (context, child) =>
+          ExcludeSemantics(child: child ?? const SizedBox.shrink()),
       home: const SplashPage(),
     );
   }

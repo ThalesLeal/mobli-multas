@@ -18,6 +18,8 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _userCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  final _userFocus = FocusNode();
+  final _passFocus = FocusNode();
   final _api = ApiClient();
   bool _loading = false;
   bool _ocultarSenha = true;
@@ -52,6 +54,9 @@ class _LoginPageState extends State<LoginPage> {
 
   String _mensagemAmigavel(Object e) {
     final msg = e.toString();
+    if (msg.contains('TimeoutException')) {
+      return 'Servidor demorou para responder. Verifique o IP do Mac e tente novamente.';
+    }
     if (msg.contains('SocketException') || msg.contains('Failed host lookup')) {
       if (AppConfig.isPhysicalDevice) {
         return 'Não foi possível conectar ao servidor. '
@@ -74,6 +79,15 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
+  void dispose() {
+    _userCtrl.dispose();
+    _passCtrl.dispose();
+    _userFocus.dispose();
+    _passFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
@@ -82,97 +96,128 @@ class _LoginPageState extends State<LoginPage> {
             _HeaderLogin(),
             Expanded(
               child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        'Bem-vindo',
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
-                            ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Entre com seu usuário de agente para registrar autos e consultar placas.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey.shade700,
-                              height: 1.4,
-                            ),
-                      ),
-                      const SizedBox(height: 28),
-                      TextFormField(
-                        controller: _userCtrl,
-                        textInputAction: TextInputAction.next,
-                        autocorrect: false,
-                        decoration: const InputDecoration(
-                          labelText: 'Usuário',
-                          prefixIcon: Icon(Icons.person_outline),
-                        ),
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Informe seu usuário' : null,
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _passCtrl,
-                        obscureText: _ocultarSenha,
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _entrar(),
-                        decoration: InputDecoration(
-                          labelText: 'Senha',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            icon: Icon(
-                              _ocultarSenha ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                            ),
-                            onPressed: () => setState(() => _ocultarSenha = !_ocultarSenha),
-                          ),
-                        ),
-                        validator: (v) =>
-                            (v == null || v.isEmpty) ? 'Informe sua senha' : null,
-                      ),
-                      const SizedBox(height: 28),
-                      FilledButton(
-                        onPressed: _loading ? null : _entrar,
-                        child: _loading
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Text('Entrar'),
-                      ),
-                      if (_erro != null) ...[
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.red.shade50,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.red.shade200),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(Icons.error_outline, color: Colors.red.shade700, size: 20),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _erro!,
-                                  style: TextStyle(color: Colors.red.shade800, height: 1.35),
-                                ),
+                child: AutofillGroup(
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Bem-vindo',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
                               ),
-                            ],
-                          ),
                         ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Entre com seu usuário de agente para registrar autos e consultar placas.',
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: Colors.grey.shade700,
+                                    height: 1.4,
+                                  ),
+                        ),
+                        const SizedBox(height: 28),
+                        TextFormField(
+                          controller: _userCtrl,
+                          focusNode: _userFocus,
+                          textInputAction: TextInputAction.next,
+                          keyboardType: TextInputType.text,
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          autofocus: true,
+                          autofillHints: const [AutofillHints.username],
+                          onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                          onFieldSubmitted: (_) => _passFocus.requestFocus(),
+                          scrollPadding: const EdgeInsets.only(bottom: 120),
+                          decoration: const InputDecoration(
+                            labelText: 'Usuário',
+                            prefixIcon: Icon(Icons.person_outline),
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Informe seu usuário'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _passCtrl,
+                          focusNode: _passFocus,
+                          obscureText: _ocultarSenha,
+                          textInputAction: TextInputAction.done,
+                          keyboardType: TextInputType.visiblePassword,
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          autofillHints: const [AutofillHints.password],
+                          onTapOutside: (_) => FocusScope.of(context).unfocus(),
+                          onFieldSubmitted: (_) => _entrar(),
+                          scrollPadding: const EdgeInsets.only(bottom: 120),
+                          decoration: InputDecoration(
+                            labelText: 'Senha',
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _ocultarSenha
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                              onPressed: () => setState(
+                                  () => _ocultarSenha = !_ocultarSenha),
+                            ),
+                          ),
+                          validator: (v) => (v == null || v.isEmpty)
+                              ? 'Informe sua senha'
+                              : null,
+                        ),
+                        const SizedBox(height: 28),
+                        FilledButton(
+                          onPressed: _loading ? null : _entrar,
+                          child: _loading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text('Entrar'),
+                        ),
+                        if (_erro != null) ...[
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.red.shade50,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.red.shade200),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.error_outline,
+                                    color: Colors.red.shade700, size: 20),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _erro!,
+                                    style: TextStyle(
+                                        color: Colors.red.shade800,
+                                        height: 1.35),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),

@@ -1,66 +1,17 @@
-# Mobli Multas (Flutter)
+# app_multa_mobile
 
-App mobile para agente registrar auto de infração com foto e consultar placa no DETRAN.
+A new Flutter project.
 
-Repositório do app (separado do backend).
+## Getting Started
 
-Backend (API): repositório `sistema de multas backend` — contrato em `docs/API_MOBILE.md`.
+This project is a starting point for a Flutter application.
 
-## Estrutura
+A few resources to get you started if this is your first Flutter project:
 
-```
-lib/
-├── core/          # HTTP, tema, storage, UI compartilhada
-├── features/      # auth, veiculo, auto
-└── main.dart
-```
+- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
+- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
 
-## Pré-requisitos
-
-- [Flutter SDK](https://docs.flutter.dev/get-started/install)
-- Backend rodando: `python3 manage.py runserver 0.0.0.0:8000`
-
-## Rodar
-
-```bash
-flutter pub get
-
-# Chrome
-flutter run -d chrome
-
-# Android emulador
-flutter emulators --launch Pixel_7_API_35
-flutter run -d emulator-5554
-
-# iOS simulador
-flutter run -d ios
-```
-
-## URL da API (automática)
-
-Não aparece na tela de login. Por plataforma:
-
-| Ambiente | URL |
-|----------|-----|
-| Chrome / iOS simulador | `http://127.0.0.1:8000` |
-| Emulador Android | `http://10.0.2.2:8000` |
-
-Produção ou celular físico:
-
-```bash
-flutter run --dart-define=API_BASE_URL=https://sua-api.exemplo.gov.br
-```
-
-## Build
-
-```bash
-./scripts/build_apk.sh    # Android APK
-./scripts/build_ios.sh    # iOS IPA (Mac + Xcode)
-```
-
-## Fluxo
-
-1. Login JWT  
-2. Consultar placa (DETRAN)  
-3. Registrar auto + foto  
-4. Listar registros do agente  
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.

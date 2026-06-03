@@ -59,6 +59,14 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>O app usa sua localização para marcar no mapa o local da infração.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>O app usa a câmera para registrar a foto da infração no auto (AIT).</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O app acessa suas fotos para anexar imagem da infração, como o AIT digitalizado no sistema web.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>O app não grava áudio; permissão solicitada apenas pelo sistema ao usar a câmera.</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -66,14 +74,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>NSCameraUsageDescription</key>
-	<string>Necessário para fotografar o auto de infração.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Necessário para selecionar foto do auto de infração.</string>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
 </dict>
 </plist>

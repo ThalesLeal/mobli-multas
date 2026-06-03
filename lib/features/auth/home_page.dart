@@ -52,9 +52,10 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        children: [
+        child: Column(
+          children: [
           if (_agenteLogin != null)
             Card(
               child: Padding(
@@ -103,7 +104,7 @@ class _HomePageState extends State<HomePage> {
           MenuCard(
             icon: Icons.camera_alt_outlined,
             title: 'Registrar auto',
-            subtitle: 'AIT com foto da infração',
+            subtitle: 'AIT com foto, DETRAN, CEP e mapa',
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const RegistrarAutoPage()),
@@ -119,7 +120,8 @@ class _HomePageState extends State<HomePage> {
               MaterialPageRoute(builder: (_) => const ListaAutosPage()),
             ),
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
